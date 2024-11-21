@@ -1,12 +1,14 @@
 {
   "name": "google-images-all-sizes",
-  "version": "1.9.0",
+  "version": "1.11.0",
   "description": "A Userscript that adds 'All Sizes' button to google images.",
   "license": "MIT",
   "main": "./dist/google-images-all-sizes.js",
+  "type": "commonjs",
   "scripts": {
     "build": "gulp",
-    "update-package-lock": "npm i --package-lock-only"
+    "watch": "gulp watch",
+    "package-lock": "npm i --package-lock-only"
   },
   "repository": "github:Nourz1234/google-images-all-sizes",
   "author": {
@@ -19,10 +21,13 @@
   },
   "homepage": "https://github.com/Nourz1234/google-images-all-sizes#readme",
   "devDependencies": {
+    "@types/tampermonkey": "^5.0.3",
     "gulp": "^4.0.2",
     "gulp-clean": "^0.4.0",
     "gulp-concat": "^2.6.1",
     "gulp-typescript": "^6.0.0-alpha.1",
-    "map-stream": "^0.0.7"
+    "map-stream": "^0.0.7",
+    "merge2": "^1.4.1",
+    "typescript": "^5.6.3"
   }
 }

@@ -1,0 +1,287 @@
+/* variables */
+:root {
+    --clr-text-light: #e4e4e4;
+    --clr-text-dark: #242424;
+
+    /* Support for light mode? What is this? Did I really need to add this? */
+    --clr-background: white;
+    --clr-background2: lightgray;
+    --clr-background-disabled: #424242;
+    --clr-border: #cfcfcf;
+    --clr-text: var(--clr-text-dark);
+    --clr-text-disabled: #6e6e6e;
+    --clr-gray-text: #9e9e9e;
+    --clr-accent: #0060df;
+    @media (prefers-color-scheme: dark) {
+        --clr-background: #1f1f1f;
+        --clr-background2: #292929;
+        /* --clr-background-disabled: #424242; */
+        --clr-border: #3f3f3f;
+        --clr-text: var(--clr-text-light);
+        /* --clr-text-disabled: #6e6e6e; */
+        /* --clr-gray-text: #9e9e9e; */
+        /* --clr-accent: #0060df; */
+    }
+
+    --img-height: 200px;
+    --img-min-width: 100px;
+    --img-max-width: 356px;
+    --gap: 0.5em;
+
+    /* use system accent color if available */
+    @supports (color: AccentColor) {
+        --clr-accent: AccentColor;
+    }
+}
+
+/* The Modal (background) */
+.gias-modal {
+    all: revert;
+
+    position: fixed;
+    display: flex;
+    flex-flow: row;
+    justify-content: center;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 10000;
+    background: rgba(0, 0, 0, 0.6);
+
+    font-family: Arial;
+    font-size: medium;
+    accent-color: var(--clr-accent);
+    color: var(--clr-text);
+
+    * {
+        transition: all 0.3s ease-out;
+    }
+
+    a {
+        color: var(--clr-gray-text);
+        font-size: small;
+    }
+
+    /* Modal Content */
+    .modal-content {
+        background: var(--clr-background);
+        border: 1px solid var(--clr-border);
+        border-radius: 1em;
+        margin: 3em;
+        padding: var(--gap);
+        display: flex;
+        flex-flow: column;
+    }
+
+    /* Modal Header */
+    .modal-head {
+        display: flex;
+        flex-flow: row;
+        justify-content: space-between;
+        align-items: center;
+        gap: 3em;
+        border: 0;
+        border-bottom: 1px solid var(--clr-border);
+
+        .title {
+            font-size: large;
+            margin-left: 0.3em;
+        }
+    }
+
+    /* Modal Body */
+    .modal-body {
+        display: flex;
+        justify-content: center;
+        overflow: auto;
+        padding-top: 1em;
+    }
+
+    .img-panel {
+        display: flex;
+        flex-flow: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--gap);
+    }
+
+    .img-container {
+        display: flex;
+        flex-flow: column;
+        gap: var(--gap);
+    }
+
+    .img {
+        min-width: var(--img-min-width);
+        max-width: var(--img-max-width);
+        height: var(--img-height);
+        border-radius: 1em;
+        overflow: hidden;
+        display: flex;
+        flex-flow: column;
+        justify-content: center;
+        background: var(--clr-background2);
+        position: relative;
+        filter: drop-shadow(0px 2px 5px black);
+
+        img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+    }
+
+    .overlay {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+
+        display: flex;
+        flex-flow: column;
+    }
+
+    .actions-container {
+        display: flex;
+        flex-flow: column;
+        justify-content: center;
+        align-items: center;
+
+        flex-grow: 1;
+
+        opacity: 0;
+        background: rgba(0, 0, 0, 0.6);
+    }
+
+    .actions-container:hover {
+        opacity: 1;
+    }
+
+    .actions {
+        display: flex;
+        flex-flow: column;
+        width: max-content;
+
+        gap: var(--gap);
+    }
+
+    .img-size {
+        text-align: center;
+        color: var(--clr-text-light);
+        background: rgba(0, 0, 0, 0.6);
+    }
+
+    .img-info {
+        display: flex;
+        flex-flow: column;
+        /* start at 0 */
+        width: 0px;
+        /* grow to fill available space (i don't know how it works, but it does ¯\_(ツ)_/¯) */
+        min-width: 100%;
+
+        white-space: nowrap;
+
+        .site,
+        .title {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .site {
+            text-decoration: none;
+        }
+
+        .site:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .close {
+        align-self: flex-start;
+        fill: var(--clr-gray-text);
+        border: none;
+        background: none;
+        cursor: pointer;
+    }
+
+    .close:hover {
+        filter: brightness(125%);
+    }
+
+    .gap {
+        gap: var(--gap);
+    }
+
+    .d-flex {
+        display: flex;
+        align-items: center;
+    }
+}
+
+
+.btn {
+    text-decoration: none;
+    color: var(--clr-text-light);
+    background: var(--clr-accent);
+    padding: 0.5em;
+    box-sizing: border-box;
+    border: none;
+    border-radius: 1em;
+    flex-grow: 1;
+    cursor: pointer;
+    /* overflow: hidden; */
+    position: relative;
+}
+
+.btn:hover {
+    filter: brightness(125%);
+}
+
+.btn:disabled {
+    background: var(--clr-background-disabled);
+    color: var(--clr-text-disabled);
+    pointer-events: none;
+}
+
+.loading::before {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    aspect-ratio: 1;
+    height: 25px;
+    width: auto;
+
+    background: var(--clr-background);
+    border-radius: 50%;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    aspect-ratio: 1;
+    height: 25px;
+    width: auto;
+
+    box-sizing: border-box;
+    border: 4px solid transparent;
+    border-top: 4px solid #007bff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% {
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+
+    100% {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}

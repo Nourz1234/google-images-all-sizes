@@ -1,7 +1,14 @@
-declare global {
-    var WIZ_global_data: {
-        GWsdKe?: string
-    } | undefined;
+declare interface ImageInfo {
+    docId: string;
+    tbnId: string;
+    width: string;
+    height: string;
+    src: string;
+    alt: string;
+    previewSrc: string;
+    site: string;
+    url: string;
+    title: string;
 }
 
-export {}
+declare function getFile(name: string): string;
