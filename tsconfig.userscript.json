@@ -1,0 +1,15 @@
+{
+    "extends": "@cleansimple/typescript-config/browser.json",
+    "compilerOptions": {
+        "rootDir": "src",
+        "outDir": "dist",
+        "types": [
+            "tampermonkey"
+        ],
+        "jsx": "react-jsx",
+        "jsxImportSource": "@cleansimple/plain-jsx"
+    },
+    "include": [
+        "src"
+    ]
+}

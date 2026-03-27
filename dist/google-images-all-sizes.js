@@ -1,352 +1,27 @@
 // ==UserScript==
-// @name         Google Images All Sizes
-// @version      1.11.0
-// @description  Adds 'All Sizes' and 'Full Size' buttons to google images.
-// @icon         https://www.google.com/s2/favicons?sz=64&domain=google.com
-// @license      MIT
-// @author       Nour Nasser
-// @namespace    https://github.com/Nourz1234
-// @match        *://www.google.com/search*udm=2*
-// @match        *://www.google.com/search*tbm=isch*
-// @match        *://www.google.com/imgres*
-// @run-at       document-end
-// @updateURL    https://raw.githubusercontent.com/Nourz1234/google-images-all-sizes/master/dist/google-images-all-sizes.js
-// @downloadURL  https://raw.githubusercontent.com/Nourz1234/google-images-all-sizes/master/dist/google-images-all-sizes.js
-// @supportURL   https://github.com/Nourz1234/google-images-all-sizes/issues
-// @connect      *
-// @grant        GM.xmlHttpRequest
-// @grant        GM_addStyle
+// @name               Google Images All Sizes
+// @description        A Userscript that adds 'All Sizes' button to google images.
+// @version            1.12.0
+// @author             Nour Nasser <nours02345@gmail.com>
+// @license            MIT
+// @namespace          https://github.com/Nourz1234
+// @connect            *
+// @match              *://www.google.com/search*udm=2*
+// @match              *://www.google.com/search*tbm=isch*
+// @match              *://www.google.com/imgres*
+// @icon               https://www.google.com/s2/favicons?sz=64&domain=google.com
+// @run-at             document-end
+// @grant              GM.xmlHttpRequest
+// @grant              GM_addStyle
+// @updateURL          https://raw.githubusercontent.com/Nourz1234/google-images-all-sizes/master/dist/google-images-all-sizes.js
+// @downloadURL        https://raw.githubusercontent.com/Nourz1234/google-images-all-sizes/master/dist/google-images-all-sizes.js
+// @supportURL         https://github.com/Nourz1234/google-images-all-sizes/issues
 // ==/UserScript==
 
-(function () {
-const SVGTags = {
-    animate: null,
-    circle: null,
-    clipPath: null,
-    defs: null,
-    desc: null,
-    ellipse: null,
-    feBlend: null,
-    feColorMatrix: null,
-    feComponentTransfer: null,
-    feComposite: null,
-    feConvolveMatrix: null,
-    feDiffuseLighting: null,
-    feDisplacementMap: null,
-    feDistantLight: null,
-    feFlood: null,
-    feFuncA: null,
-    feFuncB: null,
-    feFuncG: null,
-    feFuncR: null,
-    feGaussianBlur: null,
-    feImage: null,
-    feMerge: null,
-    feMergeNode: null,
-    feMorphology: null,
-    feOffset: null,
-    fePointLight: null,
-    feSpecularLighting: null,
-    feSpotLight: null,
-    feTile: null,
-    feTurbulence: null,
-    filter: null,
-    foreignObject: null,
-    g: null,
-    image: null,
-    line: null,
-    linearGradient: null,
-    marker: null,
-    mask: null,
-    metadata: null,
-    path: null,
-    pattern: null,
-    polygon: null,
-    polyline: null,
-    radialGradient: null,
-    rect: null,
-    stop: null,
-    svg: null,
-    switch: null,
-    symbol: null,
-    text: null,
-    textPath: null,
-    tspan: null,
-    use: null,
-    view: null,
-};
-function createElement(tag, props, ...children) {
-    // console.info(tag, props, children);
-    let elem;
-    if (tag in SVGTags) {
-        elem = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    }
-    else {
-        elem = document.createElement(tag);
-    }
-    setProps(elem, props || {});
-    appendChildren(elem, children);
-    return elem;
-}
-function setProps(elem, props) {
-    Object.entries(props).forEach(([key, value]) => {
-        if (key === "style" && value instanceof Object) {
-            Object.assign(elem.style, value);
-        }
-        else if (key === "dataset" && value instanceof Object) {
-            Object.assign(elem.dataset, value);
-        }
-        else if (hasKey(elem, key) && !isKeyReadonly(elem, key)) {
-            elem[key] = value;
-        }
-        else {
-            elem.setAttribute(key, String(value));
-        }
-    });
-}
-function appendChildren(elem, children) {
-    children.flat().forEach(child => {
-        if (child instanceof Node) {
-            elem.appendChild(child);
-        }
-        else if (child !== null && child !== false) {
-            elem.appendChild(document.createTextNode(String(child)));
-        }
-    });
-}
+var GoogleImagesAllSizes = (function (exports) {
+    'use strict';
 
-function createDocumentFromHTML(html) {
-    let doc = document.implementation.createHTMLDocument("");
-    doc.open();
-    doc.write(html);
-    doc.close();
-    return doc;
-}
-function isElementVisible(elem) {
-    return elem.offsetParent !== null && elem.style.visibility != "hidden";
-}
-function isKeyReadonly(obj, key) {
-    let currentObj = obj;
-    while (currentObj !== null) {
-        const desc = Object.getOwnPropertyDescriptor(currentObj, key);
-        if (desc) {
-            return desc.writable === false || desc.set === undefined;
-        }
-        currentObj = Object.getPrototypeOf(currentObj);
-    }
-    return true;
-}
-function hasKey(obj, key) {
-    return key in obj;
-}
-
-logInfo("Started!");
-GM_addStyle(getFile("styles.css"));
-const observer = new MutationObserver(addButtons);
-observer.observe(document.body, { attributes: true, subtree: true });
-function getPreviewImageUrl(source) {
-    const imgs = source.closest("[data-tbnid]")
-        ?.querySelectorAll("a > img");
-    return Array.from(imgs || []).find(isElementVisible)?.src;
-}
-function getImageDetails(source) {
-    const container = source.closest('div[data-sid]');
-    if (!container) {
-        throw new Error("Failed to find image container");
-    }
-    const query = container.dataset.query;
-    const tbnId = container.dataset.sid;
-    if (!tbnId) {
-        throw new Error("Failed to fetch image tbn id");
-    }
-    const docId = document.querySelector(`[data-docid="${tbnId}"]`)?.dataset.refDocid;
-    return { query, docId, tbnId };
-}
-async function getAllSizesForImage(source) {
-    const { query, docId, tbnId } = getImageDetails(source);
-    const url = new URL('/search', window.location.href);
-    url.searchParams.append("q", query || "");
-    url.searchParams.append("tbm", "isch");
-    url.searchParams.append("docid", docId || "");
-    url.searchParams.append("tbnid", tbnId);
-    url.searchParams.append("tbs", "simg:m00");
-    // logInfo(url.href);
-    const response = await GM.xmlHttpRequest({
-        method: "GET",
-        url: url.href,
-        headers: {
-            "User-Agent": "Mozilla/5.0 (Android 7.0; Mobile; rv:60.0) Gecko/60.0 Firefox/60.0", // important!
-        }
-    });
-    const doc = createDocumentFromHTML(response.responseText);
-    return Array.from(doc.querySelectorAll("[data-docid]")).map(elem => {
-        const img = elem.querySelector("img");
-        return {
-            docId: elem.dataset.docid,
-            tbnId: elem.dataset.tbnid,
-            width: elem.dataset.ow,
-            height: elem.dataset.oh,
-            src: elem.dataset.ou,
-            previewSrc: img.dataset.src || img.src,
-            alt: img.alt,
-            site: elem.dataset.st,
-            url: elem.dataset.ru,
-            title: elem.dataset.pt,
-        };
-    });
-}
-function addButtons() {
-    let btnBars = document.querySelectorAll('div[class="HJRshd"]');
-    for (let btnBar of btnBars) {
-        const btnOpenImageInFullSize = btnBar.querySelector('#gias_fullSize');
-        const btnViewAllSizes = btnBar.querySelector('#gias_allSizes');
-        if (btnOpenImageInFullSize !== null || btnViewAllSizes !== null)
-            return;
-        btnBar.insertAdjacentElement('afterbegin', renderMainButtons());
-    }
-}
-function showImagesModal(images) {
-    document.body.appendChild(renderImagesModal(images));
-}
-async function openImage(image, doNotOpenExternalWebsites) {
-    logInfo("openImage", image);
-    let response = await GM.xmlHttpRequest({
-        method: 'HEAD',
-        url: image.src,
-    });
-    const isImage = response.responseHeaders.toLowerCase().includes("content-type: image/");
-    if (!isImage) {
-        window.open(doNotOpenExternalWebsites ? image.previewSrc : image.src, "_blank");
-        return;
-    }
-    response = await GM.xmlHttpRequest({
-        method: 'GET',
-        url: image.src,
-        responseType: "blob",
-    });
-    window.open(URL.createObjectURL(response.response), "_blank");
-}
-
-function renderMainButtons() {
-    function onViewFullSize() {
-        let imgUrl = getPreviewImageUrl(this);
-        if (imgUrl !== null)
-            window.open(imgUrl, '_blank');
-    }
-    async function onViewAllSizes() {
-        this.classList.add("loading");
-        this.disabled = true;
-        try {
-            const images = await getAllSizesForImage(this);
-            // logInfo(images);
-            showImagesModal(images);
-            this.disabled = false;
-        }
-        catch (e) {
-            handleError(e);
-        }
-        finally {
-            this.classList.remove("loading");
-        }
-    }
-    return (createElement("div", { style: { display: 'flex', gap: "1em" } },
-        createElement("button", { id: "gias_fullSize", className: "btn", onclick: onViewFullSize }, "Full Size"),
-        createElement("button", { id: "gias_allSizes", className: "btn", onclick: onViewAllSizes }, "All Sizes")));
-}
-function renderImagesModal(images) {
-    const context = {
-        doNotOpenExternalWebsites: true,
-    };
-    logInfo(images);
-    const modal = (createElement("div", { className: "gias-modal", onclick: function (e) {
-            if (e.target == this)
-                this.remove();
-        } },
-        createElement("div", { className: "modal-content" },
-            createElement("div", { className: "modal-head" },
-                createElement("div", { className: "title" }, "All Sizes"),
-                createElement("label", { title: "If the full size image link does not lead to an actual image then open the preview image instead of opening an external website.", htmlFor: "doNotOpenExternalWebsites" },
-                    createElement("input", { id: "doNotOpenExternalWebsites", name: "doNotOpenExternalWebsites", type: "checkbox", checked: context.doNotOpenExternalWebsites, onchange: (e) => context.doNotOpenExternalWebsites = e.target.checked }),
-                    "Don't open external websites"),
-                createElement("button", { className: "close", type: "button", onclick: function () {
-                        this.closest(".gias-modal")?.remove();
-                    } },
-                    createElement("svg", { width: "24", height: "24", viewBox: "0 0 24 24" },
-                        createElement("path", { d: "M 4.9902344 3.9902344 A 1.0001 1.0001 0 0 0 4.2929688 5.7070312 L 10.585938 12 L 4.2929688 18.292969 A 1.0001 1.0001 0 1 0 5.7070312 19.707031 L 12 13.414062 L 18.292969 19.707031 A 1.0001 1.0001 0 1 0 19.707031 18.292969 L 13.414062 12 L 19.707031 5.7070312 A 1.0001 1.0001 0 0 0 18.980469 3.9902344 A 1.0001 1.0001 0 0 0 18.292969 4.2929688 L 12 10.585938 L 5.7070312 4.2929688 A 1.0001 1.0001 0 0 0 4.9902344 3.9902344 z" })))),
-            createElement("div", { className: "modal-body" },
-                createElement("div", { className: "img-panel" },
-                    images.length && images.map(img => renderImage(img, context)),
-                    !images.length &&
-                        createElement("div", null, "No images found."))))));
-    return modal;
-}
-function renderImage(image, context) {
-    async function onOpenImage() {
-        this.classList.add("loading");
-        this.disabled = true;
-        try {
-            await openImage(image, context.doNotOpenExternalWebsites);
-        }
-        catch (error) {
-            logError("Error opening image", error);
-            window.open(image.src, "_blank");
-        }
-        finally {
-            this.classList.remove("loading");
-            this.disabled = false;
-        }
-    }
-    function onOpenInGoogle() {
-        const url = new URL("/imgres", window.location.href);
-        // url.searchParams.set("q", "");
-        // url.searchParams.set("imgurl", image.src);
-        url.searchParams.set("imgrefurl", image.url);
-        url.searchParams.set("docid", image.docId);
-        url.searchParams.set("tbnid", image.tbnId);
-        // url.searchParams.set("w", image.width);
-        // url.searchParams.set("h", image.height);
-        window.open(url.href, "_blank");
-    }
-    function openWebsite() {
-        window.open(image.url, "_blank");
-    }
-    return (createElement("div", { className: "img-container" },
-        createElement("div", { className: "img" },
-            createElement("img", { loading: "lazy", src: image.previewSrc, alt: image.alt }),
-            createElement("div", { className: "overlay" },
-                createElement("div", { className: "actions-container" },
-                    createElement("div", { className: "actions" },
-                        createElement("button", { className: "btn", onclick: onOpenImage }, "Open"),
-                        createElement("button", { className: "btn", onclick: onOpenInGoogle }, "Open in Google"),
-                        createElement("button", { className: "btn", onclick: openWebsite }, "Open Website"))),
-                createElement("div", { className: "img-size" },
-                    image.width,
-                    "x",
-                    image.height))),
-        createElement("div", { className: "img-info" },
-            createElement("a", { className: "site", href: image.url, target: "_blank", title: image.site }, image.site),
-            createElement("span", { className: "title", title: image.title }, image.title))));
-}
-
-function logInfo(...data) {
-    console.info("[Google Images All Sizes]", ...data);
-}
-function logError(...data) {
-    console.error("[Google Images All Sizes]", ...data);
-}
-function showMsg(message) {
-    window.alert(`[Google Images All Sizes]:\n${message}`);
-}
-function handleError(...data) {
-    logError(...data);
-    showMsg("An unhandled error occurred.\nCheck console for details.");
-}
-
-function getFile(name) {
-const files = {
-'styles.css': () =>
-`
-/* variables */
+    var styles = `/* variables */
 :root {
     --clr-text-light: #e4e4e4;
     --clr-text-dark: #242424;
@@ -566,7 +241,6 @@ const files = {
     }
 }
 
-
 .btn {
     text-decoration: none;
     color: var(--clr-text-light);
@@ -592,7 +266,7 @@ const files = {
 }
 
 .loading::before {
-    content: '';
+    content: "";
     position: absolute;
     pointer-events: none;
     top: 50%;
@@ -607,19 +281,18 @@ const files = {
 }
 
 .loading::after {
-    content: '';
+    content: "";
     position: absolute;
     pointer-events: none;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
     aspect-ratio: 1;
     height: 25px;
     width: auto;
 
     box-sizing: border-box;
     border: 4px solid transparent;
-    border-top: 4px solid #007bff;
+    border-top: 4px solid var(--clr-accent);
     border-radius: 50%;
     animation: spin 1s linear infinite;
 }
@@ -633,10 +306,575 @@ const files = {
         transform: translate(-50%, -50%) rotate(360deg);
     }
 }
-`,
+`;
 
-};
-return files[name]();
-}
+    const Fragment$1 = 'Fragment';
 
-})();
+    function jsx(type, props) {
+        return { type, props };
+    }
+
+    let _LifecycleContext = null;
+    function setLifecycleContext(lifecycleContext) {
+        _LifecycleContext = lifecycleContext;
+    }
+    function defineRef(ref) {
+        if (!_LifecycleContext) {
+            throw new Error('defineRef can only be called inside a functional component');
+        }
+        _LifecycleContext.ref = ref;
+    }
+    function cleanupVNode(vNode) {
+        let child = vNode.firstChild;
+        while (child) {
+            cleanupVNode(child);
+            child = child.next;
+        }
+        vNode.cleanup();
+    }
+
+    const RefValue = Symbol('RefValue');
+    class RefImpl {
+        [RefValue] = null;
+        get current() {
+            return this[RefValue];
+        }
+    }
+    function ref() {
+        return new RefImpl();
+    }
+
+    const Fragment = 'Fragment';
+
+    const XMLNamespaces = {
+        'svg': 'http://www.w3.org/2000/svg',
+        'xhtml': 'http://www.w3.org/1999/xhtml',
+    };
+    function splitNamespace(tagNS) {
+        const [ns, tag] = tagNS.split(':', 2);
+        if (ns in XMLNamespaces) {
+            return [XMLNamespaces[ns], tag];
+        }
+        else {
+            throw new Error('Invalid namespace');
+        }
+    }
+    function isReadonlyProp(obj, key) {
+        let currentObj = obj;
+        while (currentObj !== null) {
+            const desc = Object.getOwnPropertyDescriptor(currentObj, key);
+            if (desc) {
+                return desc.writable === false || desc.set === undefined;
+            }
+            currentObj = Object.getPrototypeOf(currentObj);
+        }
+        return true;
+    }
+    function isObject(value) {
+        return typeof value === 'object'
+            && value !== null
+            && Object.getPrototypeOf(value) === Object.prototype;
+    }
+
+    document.createDocumentFragment();
+    const _HandledEvents = new Map();
+    function setProps(elem, props) {
+        const subscriptions = [];
+        // handle class prop early so it doesn't overwrite class:* props
+        if ('class' in props) {
+            elem.className = props['class'];
+        }
+        for (const key in props) {
+            if (key === 'class' || key === 'children') {
+                continue;
+            }
+            const value = props[key];
+            if (key === 'ref') {
+                if (value instanceof RefImpl) {
+                    value[RefValue] = elem;
+                    subscriptions.push({
+                        unsubscribe: () => {
+                            value[RefValue] = null;
+                        },
+                    });
+                }
+            }
+            else if (key === 'style') {
+                if (isObject(value)) {
+                    Object.assign(elem.style, value);
+                }
+                else if (typeof value === 'string') {
+                    elem.setAttribute('style', value);
+                }
+                else {
+                    throw new Error("Invalid value type for 'style' prop.");
+                }
+            }
+            else if (key === 'dataset') {
+                if (!isObject(value)) {
+                    throw new Error('Dataset value must be an object');
+                }
+                Object.assign(elem.dataset, value);
+            }
+            else if (key.startsWith('class:')) {
+                const className = key.slice(6);
+                {
+                    elem.classList.toggle(className, value);
+                }
+            }
+            else if (key.startsWith('on:')) {
+                const event = key.slice(3);
+                let eventKey = _HandledEvents.get(event);
+                if (!eventKey) {
+                    eventKey = Symbol(event);
+                    _HandledEvents.set(event, eventKey);
+                    document.addEventListener(event, globalEventHandler);
+                }
+                elem[eventKey] = value;
+            }
+            else if (key in elem && !isReadonlyProp(elem, key)) {
+                {
+                    elem[key] = value;
+                }
+            }
+            else {
+                if (key.includes(':')) {
+                    elem.setAttributeNS(splitNamespace(key)[0], key, value);
+                }
+                else {
+                    elem.setAttribute(key, value);
+                }
+            }
+        }
+        return subscriptions.length === 0 ? null : subscriptions;
+    }
+    function globalEventHandler(evt) {
+        const key = _HandledEvents.get(evt.type);
+        let node = evt.target;
+        while (node) {
+            const handler = node[key];
+            if (handler) {
+                return handler.call(node, evt);
+            }
+            node = node.parentNode;
+        }
+    }
+
+    let _callbacks = [];
+    let _scheduled = false;
+    function nextTick(callback) {
+        _callbacks.push(callback);
+        if (_scheduled)
+            return;
+        _scheduled = true;
+        queueMicrotask(flushNextTickCallbacks);
+    }
+    function flushNextTickCallbacks() {
+        const callbacks = _callbacks;
+        _callbacks = [];
+        _scheduled = false;
+        const n = callbacks.length;
+        for (let i = 0; i < n; ++i) {
+            runAsync(callbacks[i]);
+        }
+    }
+    function runAsync(action) {
+        try {
+            const result = action();
+            if (result instanceof Promise) {
+                result.catch(err => console.error(err));
+            }
+        }
+        catch (err) {
+            console.error(err);
+        }
+    }
+
+    const _lifecycleContext = {
+        ref: null,
+        subscriptions: null,
+        onMountCallback: null,
+        onCleanupCallback: null,
+    };
+    const _renderedRoots = [];
+    function render(root, jsxNode) {
+        const vNode = new VNodeRoot();
+        const children = renderJSX(jsxNode, vNode);
+        _renderedRoots.push(vNode);
+        root.append(...children);
+        return {
+            dispose: () => {
+                const index = _renderedRoots.indexOf(vNode);
+                if (index === -1)
+                    return;
+                cleanupVNode(vNode);
+                for (const child of children) {
+                    root.removeChild(child);
+                }
+                _renderedRoots.splice(index, 1);
+            },
+        };
+    }
+    function renderJSX(jsxNode, parent, domNodes = []) {
+        const nodes = [jsxNode];
+        while (nodes.length > 0) {
+            const node = nodes.shift();
+            // skip null, undefined and boolean
+            if (node == null || typeof node === 'boolean') {
+                continue;
+            }
+            // render strings
+            else if (typeof node === 'string' || typeof node === 'number' || typeof node === 'bigint') {
+                const textNode = document.createTextNode(String(node));
+                domNodes.push(textNode);
+            }
+            // render signals
+            else if (Array.isArray(node)) {
+                nodes.unshift(...node);
+            }
+            else if ('type' in node) {
+                // flatten fragments
+                if (node.type === Fragment) {
+                    if (Array.isArray(node.props.children)) {
+                        nodes.unshift(...node.props.children);
+                    }
+                    else {
+                        nodes.unshift(node.props.children);
+                    }
+                }
+                // render DOM elements
+                else if (typeof node.type === 'string') {
+                    const hasNS = node.type.includes(':');
+                    const domElement = hasNS
+                        ? document.createElementNS(...splitNamespace(node.type))
+                        : document.createElement(node.type);
+                    const subscriptions = setProps(domElement, node.props);
+                    if (subscriptions) {
+                        parent.registerSubscriptions(subscriptions);
+                    }
+                    const children = renderJSX(node.props.children, parent);
+                    domElement.append(...children);
+                    domNodes.push(domElement);
+                }
+                // render components
+                else {
+                    {
+                        // render functional components
+                        setLifecycleContext(_lifecycleContext);
+                        const jsxNode = node.type(node.props, { defineRef });
+                        setLifecycleContext(null);
+                        const vNode = new VNodeFunctionalComponent(node.props, _lifecycleContext);
+                        appendVNodeChild(parent, vNode);
+                        // reset the lifecycle context
+                        _lifecycleContext.ref = null;
+                        _lifecycleContext.subscriptions = null;
+                        _lifecycleContext.onMountCallback = null;
+                        _lifecycleContext.onCleanupCallback = null;
+                        renderJSX(jsxNode, vNode, domNodes);
+                    }
+                }
+            }
+            else {
+                throw new Error('Invalid JSX node');
+            }
+        }
+        return domNodes;
+    }
+    function appendVNodeChild(parent, vNode) {
+        if (parent.lastChild) {
+            parent.lastChild.next = vNode;
+            parent.lastChild = vNode;
+        }
+        else {
+            parent.firstChild = parent.lastChild = vNode;
+        }
+    }
+    class VNodeBase {
+        firstChild = null;
+        lastChild = null;
+        next = null;
+    }
+    class VNodeRoot extends VNodeBase {
+        _subscriptions = null;
+        registerSubscriptions(subscriptions) {
+            this._subscriptions ??= [];
+            this._subscriptions.push(...subscriptions);
+        }
+        cleanup() {
+            if (this._subscriptions) {
+                const n = this._subscriptions.length;
+                for (let i = 0; i < n; ++i) {
+                    this._subscriptions[i].unsubscribe();
+                }
+                this._subscriptions = null;
+            }
+        }
+    }
+    class VNodeFunctionalComponent extends VNodeRoot {
+        _ref;
+        _refProp = null;
+        _onCleanupCallback;
+        constructor(props, lifecycleContext) {
+            super();
+            this._ref = lifecycleContext.ref;
+            this._onCleanupCallback = lifecycleContext.onCleanupCallback;
+            if (lifecycleContext.subscriptions) {
+                this.registerSubscriptions(lifecycleContext.subscriptions);
+            }
+            if (props.ref instanceof RefImpl) {
+                this._refProp = props.ref;
+                this._refProp[RefValue] = this._ref;
+            }
+            if (lifecycleContext.onMountCallback) {
+                nextTick(lifecycleContext.onMountCallback);
+            }
+        }
+        cleanup() {
+            super.cleanup();
+            this._onCleanupCallback?.();
+            if (this._refProp) {
+                this._refProp[RefValue] = null;
+            }
+        }
+    }
+
+    const logInfo = console.info.bind(null, '[Google Images All Sizes]');
+    const logError = console.error.bind(null, '[Google Images All Sizes]');
+    function showMsg(message) {
+        window.alert(`[Google Images All Sizes]:\n${message}`);
+    }
+    function handleError(...data) {
+        logError(...data);
+        showMsg('An unhandled error occurred.\nCheck the console for details.');
+    }
+    async function openImage(image, doNotOpenExternalWebsites) {
+        // logInfo('openImage', image);
+        const headResponse = await GM.xmlHttpRequest({
+            method: 'HEAD',
+            url: image.src,
+            onerror: () => {
+                logInfo('An error occurred while trying to open the image.');
+            },
+        });
+        const isImage = headResponse.responseHeaders.toLowerCase().includes('content-type: image/');
+        if (isImage) {
+            const response = await GM.xmlHttpRequest({
+                method: 'GET',
+                url: image.src,
+                responseType: 'blob',
+            });
+            window.open(URL.createObjectURL(response.response), '_blank');
+        }
+        else {
+            window.open(doNotOpenExternalWebsites ? image.previewSrc : image.src, '_blank');
+        }
+    }
+
+    const ImageCard = ({ image, context }) => {
+        async function onOpenImage() {
+            this.classList.add('loading');
+            this.disabled = true;
+            try {
+                await openImage(image, context.doNotOpenExternalWebsites);
+            }
+            catch (error) {
+                handleError(error);
+            }
+            finally {
+                this.classList.remove('loading');
+                this.disabled = false;
+            }
+        }
+        function onOpenInGoogle() {
+            const url = new URL('/imgres', window.location.href);
+            // url.searchParams.set("q", "");
+            // url.searchParams.set("imgurl", image.src);
+            url.searchParams.set('imgrefurl', image.url);
+            url.searchParams.set('docid', image.docId);
+            url.searchParams.set('tbnid', image.tbnId);
+            // url.searchParams.set("w", image.width);
+            // url.searchParams.set("h", image.height);
+            window.open(url.href, '_blank');
+        }
+        function onOpenWebsite() {
+            window.open(image.url, '_blank');
+        }
+        return (jsx("div", { class: 'img-container', children: [jsx("div", { class: 'img', children: [jsx("img", { loading: 'lazy', src: image.previewSrc, alt: image.alt }), jsx("div", { class: 'overlay', children: [jsx("div", { class: 'actions-container', children: jsx("div", { class: 'actions', children: [jsx("button", { class: 'btn', "on:click": onOpenImage, children: "Open" }), jsx("button", { class: 'btn', "on:click": onOpenInGoogle, children: "Open in Google" }), jsx("button", { class: 'btn', "on:click": onOpenWebsite, children: "Open Website" })] }) }), jsx("div", { class: 'img-size', children: [image.width, "x", image.height] })] })] }), jsx("div", { class: 'img-info', children: [jsx("a", { class: 'site', href: image.url, target: '_blank', title: image.site, children: image.site }), jsx("span", { class: 'title', title: image.title, children: image.title })] })] }));
+    };
+
+    const ImagesModal = ({ images }) => {
+        const context = {
+            doNotOpenExternalWebsites: true,
+        };
+        const modalRef = ref();
+        return (jsx("div", { ref: modalRef, class: 'gias-modal', "on:click": function (e) {
+                if (e.target == this) {
+                    modalRef.current?.remove();
+                }
+            }, children: jsx("div", { class: 'modal-content', children: [jsx("div", { class: 'modal-head', children: [jsx("div", { class: 'title', children: "All Sizes" }), jsx("label", { title: 'If the full size image link does not lead to an actual image then open the preview image instead of opening an external website.', htmlFor: 'doNotOpenExternalWebsites', children: [jsx("input", { id: 'doNotOpenExternalWebsites', name: 'doNotOpenExternalWebsites', type: 'checkbox', checked: context.doNotOpenExternalWebsites, "on:change": (e) => context.doNotOpenExternalWebsites =
+                                            e.target.checked }), "Don't open external websites"] }), jsx("button", { class: 'close', type: 'button', "on:click": function () {
+                                    modalRef.current?.remove();
+                                }, children: jsx("svg:svg", { width: '24', height: '24', viewBox: '0 0 24 24', children: jsx("svg:path", { d: 'M 4.9902344 3.9902344 A 1.0001 1.0001 0 0 0 4.2929688 5.7070312 L 10.585938 12 L 4.2929688 18.292969 A 1.0001 1.0001 0 1 0 5.7070312 19.707031 L 12 13.414062 L 18.292969 19.707031 A 1.0001 1.0001 0 1 0 19.707031 18.292969 L 13.414062 12 L 19.707031 5.7070312 A 1.0001 1.0001 0 0 0 18.980469 3.9902344 A 1.0001 1.0001 0 0 0 18.292969 4.2929688 L 12 10.585938 L 5.7070312 4.2929688 A 1.0001 1.0001 0 0 0 4.9902344 3.9902344 z' }) }) })] }), jsx("div", { class: 'modal-body', children: jsx("div", { class: 'img-panel', children: [images.length
+                                    && images.map(img => jsx(ImageCard, { image: img, context: context })), !images.length
+                                    && (jsx("div", { children: "No images found." }))] }) })] }) }));
+    };
+
+    function isElementVisible(elem) {
+        if (elem.offsetParent === null || elem.ariaHidden === 'true') {
+            return false;
+        }
+        const rect = elem.getBoundingClientRect();
+        if (rect.width === 0 || rect.height == 0) {
+            return false;
+        }
+        // advanced logic to check if the element is within the document's scrollable area.
+        const docElem = document.documentElement;
+        const scrollableWidth = Math.max(docElem.scrollWidth, document.body.scrollWidth);
+        const scrollableHeight = Math.max(docElem.scrollHeight, document.body.scrollHeight);
+        const left = rect.left + window.pageXOffset;
+        const top = rect.top + window.pageYOffset;
+        return !(left + rect.width < 0
+            || top + rect.height < 0
+            || left > scrollableWidth
+            || top > scrollableHeight);
+    }
+    function createDocumentFromHTML(html) {
+        const doc = document.implementation.createHTMLDocument('');
+        doc.open();
+        doc.write(html);
+        doc.close();
+        return doc;
+    }
+
+    function getImagePreviewUrl(source) {
+        const imgs = source.closest('c-wiz')
+            ?.querySelectorAll('a > img');
+        const img = Array.from(imgs ?? []).find(isElementVisible);
+        if (!img) {
+            throw new Error('Failed to find image preview');
+        }
+        return img.src;
+    }
+    async function getImageAllSizes(query, tbnId, docId) {
+        const url = new URL('/search', window.location.href);
+        url.searchParams.append('q', query ?? '');
+        url.searchParams.append('tbm', 'isch');
+        url.searchParams.append('docid', docId ?? '');
+        url.searchParams.append('tbnid', tbnId);
+        url.searchParams.append('tbs', 'simg:m00');
+        // logInfo(url.href);
+        const response = await GM.xmlHttpRequest({
+            method: 'GET',
+            url: url.href,
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Android 7.0; Mobile; rv:60.0) Gecko/60.0 Firefox/60.0', // important!
+            },
+        });
+        const doc = createDocumentFromHTML(response.responseText);
+        return Array.from(doc.querySelectorAll('[data-docid]')).map(elem => {
+            const img = elem.querySelector('img');
+            return {
+                docId: elem.dataset['docid'],
+                tbnId: elem.dataset['tbnid'],
+                width: elem.dataset['ow'],
+                height: elem.dataset['oh'],
+                src: elem.dataset['ou'],
+                previewSrc: img.dataset['src'] ?? img.src,
+                alt: img.alt,
+                site: elem.dataset['st'],
+                url: elem.dataset['ru'],
+                title: elem.dataset['pt'],
+            };
+        });
+    }
+    async function getImageAllSizesForCurrentImage() {
+        const canonicalLink = document.head.querySelector('link[rel="canonical"]');
+        if (!canonicalLink) {
+            throw new Error('Failed to find image canonical link');
+        }
+        const url = new URL(canonicalLink.href, window.location.href);
+        url.searchParams.get('tbnid');
+        const tbnId = url.searchParams.get('tbnid');
+        const docId = url.searchParams.get('docid');
+        if (!tbnId) {
+            throw new Error('Failed to find image tbn id');
+        }
+        const query = document.querySelector('input[name="q"]')?.value ?? null;
+        // const { query, tbnId, docId } = { query: '', tbnId: '9H7C8-5tgxNa8M', docId: '' }; // for testing
+        return getImageAllSizes(query, tbnId, docId);
+    }
+    var api = {
+        getImagePreviewUrl,
+        getImageAllSizes,
+        getImageAllSizesForCurrentImage,
+    };
+
+    const MainButtons = () => {
+        function onViewFullSize() {
+            this.classList.add('loading');
+            this.disabled = true;
+            try {
+                const imgUrl = api.getImagePreviewUrl(this);
+                window.open(imgUrl, '_blank');
+                this.disabled = false;
+            }
+            catch (error) {
+                handleError(error);
+            }
+            finally {
+                this.classList.remove('loading');
+            }
+        }
+        async function onViewAllSizes() {
+            this.classList.add('loading');
+            this.disabled = true;
+            try {
+                const images = await api.getImageAllSizesForCurrentImage();
+                render(document.body, jsx(ImagesModal, { images: images }));
+                this.disabled = false;
+            }
+            catch (error) {
+                handleError(error);
+            }
+            finally {
+                this.classList.remove('loading');
+            }
+        }
+        return (jsx(Fragment$1, { children: [jsx("button", { id: 'gias_fullSize', class: 'btn', "on:click": onViewFullSize, children: "Full Size" }), jsx("button", { id: 'gias_allSizes', class: 'btn', "on:click": onViewAllSizes, children: "All Sizes" })] }));
+    };
+
+    function addMainButtons() {
+        const btnBars = document.querySelectorAll('div[class="HJRshd"]');
+        for (const btnBar of btnBars) {
+            const btnOpenImageInFullSize = btnBar.querySelector('#gias_fullSize');
+            const btnViewAllSizes = btnBar.querySelector('#gias_allSizes');
+            if (btnOpenImageInFullSize !== null || btnViewAllSizes !== null) {
+                return;
+            }
+            const container = document.createElement('div');
+            container.style.display = 'flex';
+            container.style.gap = '1em';
+            render(container, jsx(MainButtons, {}));
+            btnBar.insertAdjacentElement('afterbegin', container);
+        }
+    }
+    function showImagesModal(images) {
+        // logInfo(images);
+        render(document.body, jsx(ImagesModal, { images: images }));
+    }
+
+    logInfo('Started!');
+    try {
+        GM_addStyle(styles);
+        const observer = new MutationObserver(addMainButtons);
+        observer.observe(document.body, { attributes: true, subtree: true });
+    }
+    catch (e) {
+        logError(e);
+    }
+
+    exports.showImagesModal = showImagesModal;
+
+    return exports;
+
+})({});

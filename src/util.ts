@@ -1,17 +1,40 @@
+import type { ImageInfo } from './types';
 
-function logInfo(...data: any[]) {
-    console.info("[Google Images All Sizes]", ...data);
-}
+export const logInfo: typeof console.info = console.info.bind(null, '[Google Images All Sizes]');
 
-function logError(...data: any[]) {
-    console.error("[Google Images All Sizes]", ...data);
-}
+export const logError: typeof console.error = console.error.bind(null, '[Google Images All Sizes]');
 
-function showMsg(message?: string) {
+export function showMsg(message?: string) {
     window.alert(`[Google Images All Sizes]:\n${message}`);
 }
 
-function handleError(...data: any[]) {
+export function handleError(...data: unknown[]) {
     logError(...data);
-    showMsg("An unhandled error occurred.\nCheck console for details.");
+    showMsg('An unhandled error occurred.\nCheck the console for details.');
+}
+
+export async function openImage(image: ImageInfo, doNotOpenExternalWebsites: boolean) {
+    // logInfo('openImage', image);
+
+    const headResponse = await GM.xmlHttpRequest({
+        method: 'HEAD',
+        url: image.src,
+        onerror: () => {
+            logInfo('An error occurred while trying to open the image.');
+        },
+    });
+
+    const isImage = headResponse.responseHeaders.toLowerCase().includes('content-type: image/');
+    if (isImage) {
+        const response = await GM.xmlHttpRequest({
+            method: 'GET',
+            url: image.src,
+            responseType: 'blob',
+        });
+
+        window.open(URL.createObjectURL(response.response as Blob), '_blank');
+    }
+    else {
+        window.open(doNotOpenExternalWebsites ? image.previewSrc : image.src, '_blank');
+    }
 }

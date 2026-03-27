@@ -1,4 +1,4 @@
-declare interface ImageInfo {
+export interface ImageInfo {
     docId: string;
     tbnId: string;
     width: string;
@@ -10,5 +10,3 @@ declare interface ImageInfo {
     url: string;
     title: string;
 }
-
-declare function getFile(name: string): string;

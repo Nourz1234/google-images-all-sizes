@@ -9,7 +9,7 @@
       color-scheme: light dark;
     }
   </style>
-  <link rel="stylesheet" href="./../src/files/styles.css">
+  <link rel="stylesheet" href="./../src/css/styles.css">
   <title>Document</title>
 </head>
 
@@ -19,10 +19,7 @@
   <button class="btn" disabled type="button">Much disabled!</button>
   <button class="btn loading" type="button">Very loader!</button>
 
-  <script src="./../dist/lib.js"></script>
-  <script src="./../dist/util.js"></script>
-  <script src="./../dist/jsx.js"></script>
-  <script src="./../dist/ui.js"></script>
+  <script src="./../dist/google-images-all-sizes.js"></script>
 
   <script>
     const images = [
@@ -75,7 +72,9 @@
         "title": "Unidad Básica Swiftie (@gasparparamore) / X"
       }
     ];
-    document.body.appendChild(renderImagesModal(images));
+
+
+    GoogleImagesAllSizes.showImagesModal(images);
   </script>
 </body>
 
