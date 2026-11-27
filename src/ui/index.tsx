@@ -5,10 +5,10 @@ import ImagesModal from './ImagesModal';
 import MainButtons from './MainButtons';
 
 export function addMainButtons() {
-    const btnBars = document.querySelectorAll<HTMLElement>('div[class="HJRshd"]');
-    for (const btnBar of btnBars) {
-        const btnOpenImageInFullSize = btnBar.querySelector<HTMLAnchorElement>('#gias_fullSize');
-        const btnViewAllSizes = btnBar.querySelector<HTMLAnchorElement>('#gias_allSizes');
+    const imgSections = document.querySelectorAll('[data-ved][data-hveid][data-tolns]');
+    for (const imgSection of imgSections) {
+        const btnOpenImageInFullSize = imgSection.parentElement?.querySelector('#gias_fullSize');
+        const btnViewAllSizes = imgSection.parentElement?.querySelector('#gias_allSizes');
         if (btnOpenImageInFullSize !== null || btnViewAllSizes !== null) {
             return;
         }
@@ -16,10 +16,11 @@ export function addMainButtons() {
         const container = document.createElement('div');
         container.style.display = 'flex';
         container.style.gap = '1em';
+        container.style.margin = '1em 1em 0 1em';
 
         render(container, <MainButtons />);
 
-        btnBar.insertAdjacentElement('afterbegin', container);
+        imgSection.insertAdjacentElement('afterend', container);
     }
 }
 
