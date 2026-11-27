@@ -7,7 +7,11 @@
             "tampermonkey"
         ],
         "jsx": "react-jsx",
-        "jsxImportSource": "@cleansimple/plain-jsx"
+        "jsxImportSource": "@cleansimple/plain-jsx",
+        "paths": {
+            "~/*": ["./*"],
+            "@/*": ["./src/*"]
+        }
     },
     "include": [
         "src"

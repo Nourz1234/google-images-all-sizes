@@ -1,8 +1,8 @@
 import type { FunctionalComponent } from '@cleansimple/plain-jsx/slim';
 
+import api from '@/api';
+import { handleError } from '@/util';
 import { render } from '@cleansimple/plain-jsx/slim';
-import api from '../api';
-import { handleError } from '../util';
 import ImagesModal from './ImagesModal';
 
 interface MainButtonsProps {

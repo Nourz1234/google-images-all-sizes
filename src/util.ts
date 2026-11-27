@@ -1,11 +1,13 @@
 import type { ImageInfo } from './types';
 
-export const logInfo: typeof console.info = console.info.bind(null, '[Google Images All Sizes]');
+import pkg from '~/package.json';
 
-export const logError: typeof console.error = console.error.bind(null, '[Google Images All Sizes]');
+export const logInfo: typeof console.info = console.info.bind(null, `[${pkg.displayName}]`);
+
+export const logError: typeof console.error = console.error.bind(null, `[${pkg.displayName}]`);
 
 export function showMsg(message?: string) {
-    window.alert(`[Google Images All Sizes]:\n${message}`);
+    window.alert(`[${pkg.displayName}]:\n${message}`);
 }
 
 export function handleError(...data: unknown[]) {

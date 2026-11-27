@@ -1,8 +1,9 @@
-import type { ImageInfo } from '../types';
+import type { ImageInfo } from '@/types';
 
 import { render } from '@cleansimple/plain-jsx/slim';
 import ImagesModal from './ImagesModal';
 import MainButtons from './MainButtons';
+import NewVersionMessage from './NewVersionMessage';
 
 export function addMainButtons() {
     const imgSections = document.querySelectorAll('[data-ved][data-hveid][data-tolns]');
@@ -22,6 +23,10 @@ export function addMainButtons() {
 
         imgSection.insertAdjacentElement('afterend', container);
     }
+}
+
+export function showNewVersionMessage() {
+    render(document.body, <NewVersionMessage />);
 }
 
 export function showImagesModal(images: ImageInfo[]) {

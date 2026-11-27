@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name               Google Images All Sizes
 // @description        A Userscript that adds 'All Sizes' button to google images.
-// @version            1.12.0
+// @version            1.13.0
 // @author             Nour Nasser <nours02345@gmail.com>
 // @license            MIT
 // @namespace          https://github.com/Nourz1234
@@ -13,6 +13,8 @@
 // @run-at             document-end
 // @grant              GM.xmlHttpRequest
 // @grant              GM_addStyle
+// @grant              GM_getValue
+// @grant              GM_setValue
 // @updateURL          https://raw.githubusercontent.com/Nourz1234/google-images-all-sizes/master/dist/google-images-all-sizes.js
 // @downloadURL        https://raw.githubusercontent.com/Nourz1234/google-images-all-sizes/master/dist/google-images-all-sizes.js
 // @supportURL         https://github.com/Nourz1234/google-images-all-sizes/issues
@@ -20,6 +22,14 @@
 
 var GoogleImagesAllSizes = (function (exports) {
     'use strict';
+
+    var version = "1.13.0";
+    var displayName = "Google Images All Sizes";
+    var homepage = "https://github.com/Nourz1234/google-images-all-sizes#readme";
+    var pkg = {
+      version: version,
+      displayName: displayName,
+      homepage: homepage};
 
     var styles = `/* variables */
 :root {
@@ -83,7 +93,6 @@ var GoogleImagesAllSizes = (function (exports) {
 
     a {
         color: var(--clr-gray-text);
-        font-size: small;
     }
 
     /* Modal Content */
@@ -208,6 +217,7 @@ var GoogleImagesAllSizes = (function (exports) {
         .title {
             overflow: hidden;
             text-overflow: ellipsis;
+            font-size: small;
         }
 
         .site {
@@ -238,6 +248,14 @@ var GoogleImagesAllSizes = (function (exports) {
     .d-flex {
         display: flex;
         align-items: center;
+    }
+
+    .flex-column {
+        flex-direction: column;
+    }
+
+    .align-self-center {
+        align-self: center;
     }
 }
 
@@ -638,10 +656,10 @@ var GoogleImagesAllSizes = (function (exports) {
         }
     }
 
-    const logInfo = console.info.bind(null, '[Google Images All Sizes]');
-    const logError = console.error.bind(null, '[Google Images All Sizes]');
+    const logInfo = console.info.bind(null, `[${pkg.displayName}]`);
+    const logError = console.error.bind(null, `[${pkg.displayName}]`);
     function showMsg(message) {
-        window.alert(`[Google Images All Sizes]:\n${message}`);
+        window.alert(`[${pkg.displayName}]:\n${message}`);
     }
     function handleError(...data) {
         logError(...data);
@@ -707,14 +725,15 @@ var GoogleImagesAllSizes = (function (exports) {
             doNotOpenExternalWebsites: true,
         };
         const modalRef = ref();
+        function handleClose() {
+            modalRef.current?.remove();
+        }
         return (jsx("div", { ref: modalRef, class: 'gias-modal', "on:click": function (e) {
                 if (e.target == this) {
-                    modalRef.current?.remove();
+                    handleClose();
                 }
             }, children: jsx("div", { class: 'modal-content', children: [jsx("div", { class: 'modal-head', children: [jsx("div", { class: 'title', children: "All Sizes" }), jsx("label", { title: 'If the full size image link does not lead to an actual image then open the preview image instead of opening an external website.', htmlFor: 'doNotOpenExternalWebsites', children: [jsx("input", { id: 'doNotOpenExternalWebsites', name: 'doNotOpenExternalWebsites', type: 'checkbox', checked: context.doNotOpenExternalWebsites, "on:change": (e) => context.doNotOpenExternalWebsites =
-                                            e.target.checked }), "Don't open external websites"] }), jsx("button", { class: 'close', type: 'button', "on:click": function () {
-                                    modalRef.current?.remove();
-                                }, children: jsx("svg:svg", { width: '24', height: '24', viewBox: '0 0 24 24', children: jsx("svg:path", { d: 'M 4.9902344 3.9902344 A 1.0001 1.0001 0 0 0 4.2929688 5.7070312 L 10.585938 12 L 4.2929688 18.292969 A 1.0001 1.0001 0 1 0 5.7070312 19.707031 L 12 13.414062 L 18.292969 19.707031 A 1.0001 1.0001 0 1 0 19.707031 18.292969 L 13.414062 12 L 19.707031 5.7070312 A 1.0001 1.0001 0 0 0 18.980469 3.9902344 A 1.0001 1.0001 0 0 0 18.292969 4.2929688 L 12 10.585938 L 5.7070312 4.2929688 A 1.0001 1.0001 0 0 0 4.9902344 3.9902344 z' }) }) })] }), jsx("div", { class: 'modal-body', children: jsx("div", { class: 'img-panel', children: [images.length
+                                            e.target.checked }), "Don't open external websites"] }), jsx("button", { class: 'close', type: 'button', "on:click": handleClose, children: jsx("svg:svg", { width: '24', height: '24', viewBox: '0 0 24 24', children: jsx("svg:path", { d: 'M 4.9902344 3.9902344 A 1.0001 1.0001 0 0 0 4.2929688 5.7070312 L 10.585938 12 L 4.2929688 18.292969 A 1.0001 1.0001 0 1 0 5.7070312 19.707031 L 12 13.414062 L 18.292969 19.707031 A 1.0001 1.0001 0 1 0 19.707031 18.292969 L 13.414062 12 L 19.707031 5.7070312 A 1.0001 1.0001 0 0 0 18.980469 3.9902344 A 1.0001 1.0001 0 0 0 18.292969 4.2929688 L 12 10.585938 L 5.7070312 4.2929688 A 1.0001 1.0001 0 0 0 4.9902344 3.9902344 z' }) }) })] }), jsx("div", { class: 'modal-body', children: jsx("div", { class: 'img-panel', children: [images.length
                                     && images.map(img => jsx(ImageCard, { image: img, context: context })), !images.length
                                     && (jsx("div", { children: "No images found." }))] }) })] }) }));
     };
@@ -843,20 +862,36 @@ var GoogleImagesAllSizes = (function (exports) {
         return (jsx(Fragment$1, { children: [jsx("button", { id: 'gias_fullSize', class: 'btn', "on:click": onViewFullSize, children: "Full Size" }), jsx("button", { id: 'gias_allSizes', class: 'btn', "on:click": onViewAllSizes, children: "All Sizes" })] }));
     };
 
+    const NewVersionMessage = () => {
+        const modalRef = ref();
+        function handleClose() {
+            modalRef.current?.remove();
+        }
+        return (jsx("div", { ref: modalRef, class: 'gias-modal', "on:click": function (e) {
+                if (e.target == this) {
+                    handleClose();
+                }
+            }, children: jsx("div", { class: 'modal-content align-self-center', children: [jsx("div", { class: 'modal-head', children: [jsx("div", { class: 'title', children: pkg.displayName }), jsx("button", { class: 'close', type: 'button', "on:click": handleClose, children: jsx("svg:svg", { width: '24', height: '24', viewBox: '0 0 24 24', children: jsx("svg:path", { d: 'M 4.9902344 3.9902344 A 1.0001 1.0001 0 0 0 4.2929688 5.7070312 L 10.585938 12 L 4.2929688 18.292969 A 1.0001 1.0001 0 1 0 5.7070312 19.707031 L 12 13.414062 L 18.292969 19.707031 A 1.0001 1.0001 0 1 0 19.707031 18.292969 L 13.414062 12 L 19.707031 5.7070312 A 1.0001 1.0001 0 0 0 18.980469 3.9902344 A 1.0001 1.0001 0 0 0 18.292969 4.2929688 L 12 10.585938 L 5.7070312 4.2929688 A 1.0001 1.0001 0 0 0 4.9902344 3.9902344 z' }) }) })] }), jsx("div", { class: 'modal-body', children: jsx("div", { class: 'd-flex flex-column gap', children: [jsx("span", { children: "The script has been installed/updated successfully!" }), jsx("span", { children: ["Check the script's", ' ', jsx("a", { href: pkg.homepage, target: '_blank', children: "Github page" }), ' ', "to see if anything has changed."] }), jsx("span", { children: "Enjoy!" }), jsx("button", { class: 'btn', style: 'width: 5em', "on:click": handleClose, children: "Ok" })] }) })] }) }));
+    };
+
     function addMainButtons() {
-        const btnBars = document.querySelectorAll('div[class="HJRshd"]');
-        for (const btnBar of btnBars) {
-            const btnOpenImageInFullSize = btnBar.querySelector('#gias_fullSize');
-            const btnViewAllSizes = btnBar.querySelector('#gias_allSizes');
+        const imgSections = document.querySelectorAll('[data-ved][data-hveid][data-tolns]');
+        for (const imgSection of imgSections) {
+            const btnOpenImageInFullSize = imgSection.parentElement?.querySelector('#gias_fullSize');
+            const btnViewAllSizes = imgSection.parentElement?.querySelector('#gias_allSizes');
             if (btnOpenImageInFullSize !== null || btnViewAllSizes !== null) {
                 return;
             }
             const container = document.createElement('div');
             container.style.display = 'flex';
             container.style.gap = '1em';
+            container.style.margin = '1em 1em 0 1em';
             render(container, jsx(MainButtons, {}));
-            btnBar.insertAdjacentElement('afterbegin', container);
+            imgSection.insertAdjacentElement('afterend', container);
         }
+    }
+    function showNewVersionMessage() {
+        render(document.body, jsx(NewVersionMessage, {}));
     }
     function showImagesModal(images) {
         // logInfo(images);
@@ -864,14 +899,22 @@ var GoogleImagesAllSizes = (function (exports) {
     }
 
     logInfo('Started!');
-    try {
-        GM_addStyle(styles);
-        const observer = new MutationObserver(addMainButtons);
-        observer.observe(document.body, { attributes: true, subtree: true });
+    async function main() {
+        try {
+            await GM.addStyle(styles);
+            const observer = new MutationObserver(addMainButtons);
+            observer.observe(document.body, { attributes: true, subtree: true });
+        }
+        catch (e) {
+            logError(e);
+        }
+        const prevVersion = await GM.getValue('version');
+        if (pkg.version != prevVersion) {
+            await GM.setValue('version', pkg.version);
+            showNewVersionMessage();
+        }
     }
-    catch (e) {
-        logError(e);
-    }
+    void main();
 
     exports.showImagesModal = showImagesModal;
 

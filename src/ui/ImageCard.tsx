@@ -1,7 +1,7 @@
+import type { ImageInfo } from '@/types';
 import type { FunctionalComponent } from '@cleansimple/plain-jsx/slim';
-import type { ImageInfo } from '../types';
 
-import { handleError, openImage } from '../util';
+import { handleError, openImage } from '@/util';
 
 interface ImageCardProps {
     image: ImageInfo;

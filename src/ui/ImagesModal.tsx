@@ -1,5 +1,5 @@
+import type { ImageInfo } from '@/types';
 import type { FunctionalComponent } from '@cleansimple/plain-jsx/slim';
-import type { ImageInfo } from '../types';
 
 import { ref } from '@cleansimple/plain-jsx/slim';
 import ImageCard from './ImageCard';
@@ -15,13 +15,17 @@ const ImagesModal: FunctionalComponent<ImagesModalProps> = ({ images }) => {
 
     const modalRef = ref<HTMLDivElement>();
 
+    function handleClose() {
+        modalRef.current?.remove();
+    }
+
     return (
         <div
             ref={modalRef}
             class='gias-modal'
             on:click={function(e) { // handle click outside modal
                 if (e.target == this) {
-                    modalRef.current?.remove();
+                    handleClose();
                 }
             }}
         >
@@ -48,9 +52,7 @@ const ImagesModal: FunctionalComponent<ImagesModalProps> = ({ images }) => {
                     <button
                         class='close'
                         type='button'
-                        on:click={function(this: HTMLElement) {
-                            modalRef.current?.remove();
-                        }}
+                        on:click={handleClose}
                     >
                         <svg:svg width='24' height='24' viewBox='0 0 24 24'>
                             <svg:path d='M 4.9902344 3.9902344 A 1.0001 1.0001 0 0 0 4.2929688 5.7070312 L 10.585938 12 L 4.2929688 18.292969 A 1.0001 1.0001 0 1 0 5.7070312 19.707031 L 12 13.414062 L 18.292969 19.707031 A 1.0001 1.0001 0 1 0 19.707031 18.292969 L 13.414062 12 L 19.707031 5.7070312 A 1.0001 1.0001 0 0 0 18.980469 3.9902344 A 1.0001 1.0001 0 0 0 18.292969 4.2929688 L 12 10.585938 L 5.7070312 4.2929688 A 1.0001 1.0001 0 0 0 4.9902344 3.9902344 z' />
